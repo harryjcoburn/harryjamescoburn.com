@@ -308,7 +308,7 @@ WORKFLOWS = [
    ("Learn", "Every edit and rejection is saved with its reason. Once a week, the best edits become new examples for the writer.", "Better examples, rising approve rate")],
   "rollout": [("Shadow", "Two weeks. The agent drafts for every lead. Nobody sees it. A person writes as usual, and you compare."),
               ("Approve", "Every draft goes to Slack. Measure \"approved without edits\" by segment."),
-              ("Automate", "A segment sends on its own once 95% are approved without edits over at least [200] leads."),
+              ("Automate", "A segment sends on its own once 95% are approved without edits, over enough leads to trust the number (200 is a sensible start)."),
               ("Audit", "One in twenty sent replies is still reviewed. If quality drops, that segment goes back to approval.")],
   "metrics": ["Time to first reply", "Approved without edits, by segment", "Reply and meeting rate", "Inbound to sales-qualified rate", "Cost per lead processed"],
   "pitfalls": ["Starting with automation instead of approval. The approval data is what tells you when it's ready.", "One agent doing everything. Separate steps are easier to test and fix.", "No reason on rejections. Without the reason, you can't teach it."]},

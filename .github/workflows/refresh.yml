@@ -21,8 +21,31 @@ jobs:
         run: python3 -m pip install --quiet fonttools
       - name: Fetch Substack feed
         run: |
-          curl -fsSL --retry 3 -A "Mozilla/5.0 (harryjamescoburn.com site build)" https://harryjamescoburn.substack.com/feed -o data/substack.new || exit 0
-          python3 -c "import xml.etree.ElementTree as E; E.parse('data/substack.new')" && mv data/substack.new data/substack.xml || rm -f data/substack.new
+          # Substack answers 403 to GitHub's servers at times (seen from 12 Nov 2026). Never fail silently:
+          # record it, carry on publishing, and fail the run at the end so GitHub emails the repo owner.
+          echo "FEED_FETCH_FAILED=0" >> "$GITHUB_ENV"
+          if curl -fsSL --retry 3 -A "Mozilla/5.0 (harryjamescoburn.com site build)" https://harryjamescoburn.substack.com/feed -o data/substack.new \
+             && python3 -c "import xml.etree.ElementTree as E; E.parse('data/substack.new')"; then
+            mv data/substack.new data/substack.xml
+          else
+            rm -f data/substack.new
+            # Fail the run only when the saved feed is more than 8 days old (one issue a week, plus a day's margin).
+            if python3 - <<'PY'
+          import re, sys
+          from datetime import datetime, timezone
+          from email.utils import parsedate_to_datetime
+          x = open("data/substack.xml", encoding="utf8").read()
+          ds = [parsedate_to_datetime(m) for m in re.findall(r"<item>.*?<pubDate>([^<]+)</pubDate>", x, re.S)]
+          age = (datetime.now(timezone.utc) - max(ds)).days if ds else 999
+          print("newest saved issue is", age, "days old")
+          sys.exit(0 if age <= 8 else 1)
+          PY
+            then echo "Substack fetch failed (403), saved feed is still fresh."
+            else
+              echo "::error::Could not fetch the Substack feed and the saved copy is over 8 days old, so new issues are NOT on the site. Refresh data/substack.xml."
+              echo "FEED_FETCH_FAILED=1" >> "$GITHUB_ENV"
+            fi
+          fi
       - name: Commit feed if it changed
         run: |
           git config user.name "site-bot"
@@ -38,3 +61,6 @@ jobs:
           cp -a "$GITHUB_WORKSPACE/dist/." .
           git add -A
           git diff --cached --quiet || { git commit -m "Publish: newsletter refresh"; git push origin gh-pages; }
+      - name: Fail loudly if the Substack feed could not be fetched
+        if: env.FEED_FETCH_FAILED == '1'
+        run: exit 1

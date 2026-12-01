@@ -273,16 +273,17 @@ function resource_(d) {
   } catch (x) { hs.body = String(x); }
 
   function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+  var book = CFG.BOOK.replace('utm_source=scorecard', 'utm_source=pack&utm_campaign=' + encodeURIComponent(d.resource));  // pack requests are tracked apart from scorecard leads
   var subject = res.title + ': your copy';
   var plain = 'Hi ' + first + ',\n\nHere is your copy of ' + res.title + ':\n' + url + '\n\n' + res.blurb + '\n\n' +
     'They are starting points. Test them on your own data before you trust them, and hold them to the 95% rule: only let an agent run on its own once your best person would send 95% of what it writes.\n\n' +
-    'If you want to talk about building any of this into your sales engine, book 30 minutes: ' + CFG.BOOK + '\nOr just reply. I read every one.\n\nThanks,\nHarry\n\n' +
+    'If you want to talk about building any of this into your sales engine, book 30 minutes: ' + book + '\nOr just reply. I read every one.\n\nThanks,\nHarry\n\n' +
     '--\nHarry James Coburn, Charlottenburger Straße 136B, 13086 Berlin, Germany\n' + CFG.SITE + '\nYou asked for this on ' + CFG.SITE + '. Reply "unsubscribe" and I won\'t email you again.';
   var html = '<div style="font-family:-apple-system,Segoe UI,Helvetica,Arial,sans-serif;font-size:15px;line-height:1.55;color:#16181d;max-width:560px">' +
     '<p>Hi ' + esc(first) + ',</p><p>Here is your copy of <b>' + esc(res.title) + '</b>. ' + esc(res.blurb) + '</p>' +
     '<p style="margin:22px 0"><a href="' + url + '" style="display:inline-block;background:#10372A;color:#fff;text-decoration:none;padding:12px 20px;border-radius:6px">Download the PDF</a></p>' +
     '<p>They are starting points. Test them on your own data before you trust them, and hold them to the 95% rule: only let an agent run on its own once your best person would send 95% of what it writes.</p>' +
-    '<p>If you want to talk about building any of this into your sales engine, <a href="' + CFG.BOOK + '">book 30 minutes</a>, or just reply. I read every one.</p>' +
+    '<p>If you want to talk about building any of this into your sales engine, <a href="' + book + '">book 30 minutes</a>, or just reply. I read every one.</p>' +
     '<p>Thanks,<br>Harry</p>' +
     '<p style="font-size:12px;color:#5b606b;margin-top:28px">Harry James Coburn · Charlottenburger Straße 136B, 13086 Berlin, Germany · <a href="' + CFG.SITE + '" style="color:#5b606b">harryjamescoburn.com</a><br>You asked for this on harryjamescoburn.com. Reply "unsubscribe" and I won\'t email you again.</p></div>';
   var sent = false, err = '';
