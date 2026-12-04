@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' blob: 'sha256-319d3EpTzGtqzNOjX1ewO9CmvVeQG5QLYcuOGfRiREY=' 'sha256-PooGa0bc/X7u4jXllikzUJsN1O8BqhKN2MC7xoQ65TY=' 'sha256-c3kFhgJ92Kz0qCHUTR5D4Wv+rkxWgYOrVHifn2zbjMk=' https://cloud.umami.is https://unpkg.com https://*.elevenlabs.io; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; media-src 'self' blob: data: https:; connect-src 'self' https: wss:; frame-src https://harryjamescoburn.substack.com https://*.elevenlabs.io https://cal.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self' https://*.hsforms.com https://script.google.com; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' blob: 'sha256-9QPqRaGQrkXtqdYSjJZD9U9fh9MyHE6JCLtO0JvJy4M=' 'sha256-PooGa0bc/X7u4jXllikzUJsN1O8BqhKN2MC7xoQ65TY=' 'sha256-c3kFhgJ92Kz0qCHUTR5D4Wv+rkxWgYOrVHifn2zbjMk=' https://cloud.umami.is https://unpkg.com https://*.elevenlabs.io; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; media-src 'self' blob: data: https:; connect-src 'self' https: wss:; frame-src https://harryjamescoburn.substack.com https://*.elevenlabs.io https://cal.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self' https://*.hsforms.com https://script.google.com; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 
 <meta charset="utf-8">
@@ -251,7 +251,7 @@
     else if(e.key==='Backspace'&&i>0){e.preventDefault();i--;render();}
   });
 
-  var rep=$('rep'),repMsg=$('rep-msg'),lock=$('lock'),last=null;
+  var rep=$('rep'),repMsg=$('rep-msg'),lock=$('lock'),last=null,fullMoves=[],fullRec='';
   function finish(){
     var scores=A.map(function(a){return {a:a,s:ans[a.k]};});
     var avg=scores.reduce(function(t,x){return t+x.s;},0)/scores.length;
@@ -265,27 +265,28 @@
     $('r-bars').innerHTML=scores.map(function(x){return '<li class="l'+x.s+'">'+ico(x.a.k)+'<span>'+x.a.n+'</span><b>'+LEVEL[x.s]+'</b></li>';}).join('');
     paintRing($('ring2'),null);
     $('r-moves').innerHTML=sorted.slice(0,3).map(function(x,n){return '<div class="move"><span class="mono">Move '+(n+1)+' · '+x.a.lever+'</span><h4>'+ico(x.a.k)+x.a.n+'</h4>'+
-      '<p class="mv-text">'+x.a.m+'</p><p class="mv-lock" aria-hidden="true"><i></i><i></i><i></i></p></div>';}).join('');
+      '<p class="mv-text" data-n="'+n+'">Your first move is in your report.</p><p class="mv-lock" aria-hidden="true"><i></i><i></i><i></i></p></div>';}).join('');
     var sit=ans.sit,rec;
     if(avg<2.6){rec='A GTM Diagnostic. We\'d stop the bleeding in your weakest layers within 30 days, then plan the engine.';}
     else if(avg<3.7){rec='A GTM Diagnostic, then a Commercial Systems Build for the layers holding you back.';}
     else{rec='A GTM Teardown to find the next level, or an advisory role while you scale.';}
     var extra={launch:' For a new market or product, we\'d prove the formula small before scaling it.',stall:' After a raise, the fastest wins are usually in strategy and the Win stages.',founder:' Getting sales out of the founder\'s head starts with the pitch and the handovers.',ai:' AI works when it\'s trained on your data and checked against your standard. That\'s where I\'d focus.'};
-    $('r-rec').textContent=rec+(extra[sit]||'');
+    fullRec=rec+(extra[sit]||'');$('r-rec').textContent='Your recommendation is in your report.';
     $('lock-h').textContent='Your three first moves start with '+sorted[0].a.n.toLowerCase()+'.';
     var body='Hi Harry,\n\nHere are my scorecard results.\nStage: '+ans.stage+'\nOverall: '+avg.toFixed(1)+' out of 5 ('+band+')\n'+scores.map(function(x){return x.a.n+': '+(x.s===2?'not sure':x.s);}).join('\n')+'\n\nCompany:\nWhat I would like help with:\n';
     $('r-mail').href='mailto:'+EMAIL+'?subject='+encodeURIComponent('My sales engine scorecard')+'&body='+encodeURIComponent(body);
+    fullMoves=sorted.slice(0,3).map(function(x){return x.a.m;});
     last={score:avg.toFixed(1),band:band,stage:ans.stage,focus:{launch:'Launching a new market or product',stall:'Growth has stalled since the raise',founder:'Growth depends on a few people and a lot of effort',ai:'Making AI actually work in sales'}[sit]||'',
       areas:scores.map(function(x){return x.a.n+': '+(x.s===2?'not sure':x.s+'/5');}).join('\n'),
       moves:sorted.slice(0,3).map(function(x,n){return (n+1)+'. '+x.a.n+': '+x.a.m;}).join('\n'),
-      rec:'Where I\'d start: '+$('r-rec').textContent,sit:sit,answers:A.reduce(function(o,a){o[a.k]=ans[a.k];return o;},{})};
+      rec:'Where I\'d start: '+fullRec,sit:sit,answers:A.reduce(function(o,a){o[a.k]=ans[a.k];return o;},{})};
     // No report form configured: show everything.
     if(!(HS_PORTAL&&HS_FORM)&&!REPORT_URL){unlock();rep.hidden=true;}else{lock.classList.add('locked');rep.hidden=false;}
     try{if(window.umami)umami.track('Scorecard completed')}catch(e){}
     quiz.hidden=true;$('how').hidden=true;res.hidden=false;window.scrollTo({top:0,behavior:'smooth'});
     var m=$('r-mark');m.style.left='0%';requestAnimationFrame(function(){requestAnimationFrame(function(){m.style.left=((avg-1)/4*100)+'%';});});
   }
-  function unlock(){lock.classList.remove('locked');lock.classList.add('open');$('lock-h').textContent='Your three first moves.';$('lock-p').textContent='Start with the first. Each one moves a lever you can measure.';}
+  function unlock(){var mt=document.querySelectorAll('.mv-text');for(var i=0;i<mt.length;i++)mt[i].textContent=fullMoves[i]||'';$('r-rec').textContent=fullRec;lock.classList.remove('locked');lock.classList.add('open');$('lock-h').textContent='Your three first moves.';$('lock-p').textContent='Start with the first. Each one moves a lever you can measure.';}
   function utm(){try{return JSON.parse(sessionStorage.getItem('hjc_utm')||'{}');}catch(e){return {};}}
   rep.addEventListener('submit',function(ev){
     ev.preventDefault();
