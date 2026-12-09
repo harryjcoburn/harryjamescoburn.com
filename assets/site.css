@@ -1450,3 +1450,33 @@ h3 .si-s{color:var(--emberText)}
 .qs-next span{display:block;margin-top:2px}
 .qs-next b{display:block;color:var(--ink);font-weight:700;font-size:16.5px}
 @media (max-width:820px){.qs-next{grid-template-columns:1fr}}
+
+/* Articles (9 Dec 2026): readable column, byline with follow links, one pull quote, the scorecard as the next step */
+.article .page-head h1{font-size:clamp(38px,5.4vw,76px);max-width:16em}
+.article .prose{max-width:40em;padding-bottom:clamp(32px,5vw,56px)}
+.article .prose .lead{font-size:clamp(19px,1.7vw,22px);line-height:1.5}
+.article .prose h2{font-size:clamp(24px,2.4vw,32px)}
+.article .prose ul{display:grid;gap:10px;padding-left:1.2em;margin:0}
+.article .prose li::marker{color:var(--ember)}
+.page-head .byline{font-size:15px;color:var(--grey);margin:0}
+.byline a{color:var(--ink)}
+.pull{margin:12px 0;padding-left:22px;border-left:3px solid var(--ember);font-family:var(--serif);font-style:italic;font-size:clamp(24px,2.6vw,34px);line-height:1.25;color:var(--green)}
+.article-cta{background:var(--soft);border-radius:16px;padding:clamp(24px,4vw,44px);display:grid;gap:14px;max-width:52em}
+.article-cta h2{font-size:clamp(28px,3.4vw,44px);font-weight:700;letter-spacing:-.035em;line-height:1}
+.article-cta h2 em{font-family:var(--serif);font-weight:400;color:var(--ember)}
+.article-cta p{color:var(--grey);max-width:34em}
+.article-cta .cta{display:flex;flex-wrap:wrap;align-items:center;gap:14px 24px;margin-top:6px}
+.more-reading{display:grid;gap:14px;padding-block:clamp(36px,5vw,64px)}
+.reading{list-style:none;margin:0;padding:0;display:grid;gap:0;border-top:1px solid var(--line);max-width:52em}
+.reading a{display:flex;justify-content:space-between;gap:16px;padding:16px 0;border-bottom:1px solid var(--line);color:var(--ink);text-decoration:none;font-weight:600;font-size:18px}
+.reading a:hover{color:var(--emberText)}
+.reading .arr{font-family:var(--mono);color:var(--ember)}
+/* Follow along: LinkedIn, X and the newsletter, in the closing band and under each article's byline */
+.follow{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin-top:6px}
+.follow .mono{font-size:12px;letter-spacing:.08em;text-transform:uppercase;margin-right:4px}
+.follow a{display:inline-flex;align-items:center;gap:8px;padding:9px 16px;border-radius:999px;text-decoration:none;font-weight:600;font-size:15px;border:1.5px solid rgba(255,255,255,.35);color:#fff}
+.follow a:hover{background:#fff;color:var(--deep)}
+.follow-top{margin-top:0}
+.follow-top .mono{color:var(--grey)}
+.follow-top a{border-color:var(--line);color:var(--ink);background:#fff}
+.follow-top a:hover{background:var(--ink);color:#fff}
