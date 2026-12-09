@@ -535,6 +535,9 @@ LLMS = """# Harry James Coburn
 
 def write_static():
     (DIST / "CNAME").write_text(CFG["domain"] + "\n")
+    if CFG.get("indexnow_key"):
+        # IndexNow key file: lets the publish workflow tell Bing (and other IndexNow engines) which pages changed.
+        (DIST / f"{CFG['indexnow_key']}.txt").write_text(CFG["indexnow_key"])
     (DIST / "robots.txt").write_text(f"User-agent: *\nAllow: /\nSitemap: {BASE}sitemap.xml\n")
     urls = "".join(f"<url><loc>{BASE}{'' if p == 'index.html' else p}</loc><lastmod>{date.today()}</lastmod></url>\n"
                    for p in PAGES if p not in QUIET)

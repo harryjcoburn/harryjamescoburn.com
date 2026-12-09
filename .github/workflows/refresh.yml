@@ -60,7 +60,27 @@ jobs:
           git rm -rq . || true
           cp -a "$GITHUB_WORKSPACE/dist/." .
           git add -A
-          git diff --cached --quiet || { git commit -m "Publish: newsletter refresh"; git push origin gh-pages; }
+          if git diff --cached --quiet; then echo "PAGES_CHANGED=" >> "$GITHUB_ENV"; else
+            echo "PAGES_CHANGED=$(git diff --cached --name-only -- '*.html' | grep -v '^404' | tr '\n' ' ')" >> "$GITHUB_ENV"
+            git commit -m "Publish: newsletter refresh"; git push origin gh-pages; fi
+      - name: Tell Bing which pages changed (IndexNow)
+        if: env.PAGES_CHANGED != ''
+        run: |
+          # Added 9 Dec 2026 so new and changed pages reach Bing (and ChatGPT search, which leans on it) without a manual submit.
+          python3 - <<'PY'
+          import json, os, urllib.request
+          cfg = json.load(open("site.json"))
+          key = cfg.get("indexnow_key")
+          base = "https://" + cfg["domain"] + "/"
+          urls = [base + ("" if f == "index.html" else f) for f in os.environ["PAGES_CHANGED"].split()]
+          if key and urls:
+              body = json.dumps({"host": cfg["domain"], "key": key, "keyLocation": base + key + ".txt", "urlList": urls}).encode()
+              req = urllib.request.Request("https://api.indexnow.org/indexnow", data=body, headers={"Content-Type": "application/json; charset=utf-8"})
+              try:
+                  print("IndexNow:", urllib.request.urlopen(req, timeout=30).status, len(urls), "URLs")
+              except Exception as e:
+                  print("::warning::IndexNow ping failed:", e)
+          PY
       - name: Fail loudly if the Substack feed could not be fetched
         if: env.FEED_FETCH_FAILED == '1'
         run: exit 1
