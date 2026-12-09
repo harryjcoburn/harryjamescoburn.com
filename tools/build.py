@@ -61,6 +61,21 @@ PAGES = {
         'From IBM, Credit Suisse and Lloyds Banking Group to Head of Sales at four growth companies. Now a GTM adviser based in Berlin.'),
 }
 
+# Articles: each answers one question a founder searches for. (title, description, published, headline)
+ARTICLES = {
+    'why-sales-stalls-after-a-raise.html': ('Why sales stalls after a raise, and what to fix first | Harry James Coburn',
+        'Why sales growth stalls after a Series A or B raise, what it looked like at UXCam and Arbonics, and three questions to find where your engine is stuck.',
+        '2026-12-09', 'Why sales stalls after a raise, and what to fix first'),
+    'b2b-sales-cycle-length.html': ('How long should a B2B sales cycle be? From 75 to 16 days | Harry James Coburn',
+        'How long a B2B sales cycle should be, why it matters, and how Arbonics cut its average sales cycle from 75 to 16 days by taking risk away from the buyer.',
+        '2026-12-09', 'How long should a B2B sales cycle be? How we cut ours from 75 to 16 days'),
+    'ai-in-sales-human-touch.html': ('How to use AI in sales without losing the human touch | Harry James Coburn',
+        'Where AI belongs in a B2B sales team, the 95% rule for trusting an agent, and how UXCam cut first reply from a day to 5 minutes with a person approving every message.',
+        '2026-12-09', 'How to use AI in sales without losing the human touch'),
+}
+for _n, _v in ARTICLES.items():
+    PAGES[_n] = _v[:2]
+
 # Pages that build and can be shared by link, but stay out of the nav and the sitemap.
 QUIET = {"portfolio.html"}
 
@@ -121,7 +136,49 @@ CLOSE = """<section class="close" aria-labelledby="h-close"><div class="wrap inn
   <p>Apply in one minute. If it's a fit, you book a call straight away and leave with at least one thing to fix this month, whether we work together or not.</p>
   <div class="cta"><a class="btn" href="apply.html">Apply for a Diagnostic <span class="arr">→</span></a><a class="ghost" href="scorecard.html">Or score your engine, free</a></div>
   <div class="alt"><a href="{{BOOK}}">Book an intro call</a><a href="contact.html">Send a message</a><!-- WA --><a href="https://wa.me/{{WA}}?text=Hi%20Harry%2C%20I%20found%20you%20on%20harryjamescoburn.com" data-umami-event="WhatsApp">WhatsApp me</a><!-- /WA --><a href="speaking.html">Invite me to speak or on a podcast</a></div>
+  {{FOLLOW}}
 </div></section>"""
+
+LI_SVG = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path fill="currentColor" d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3 9.5h4V21H3zM9.5 9.5h3.8v1.6h.05c.53-1 1.83-2.05 3.77-2.05 4.03 0 4.78 2.65 4.78 6.1V21h-4v-5.1c0-1.22-.02-2.79-1.7-2.79-1.7 0-1.96 1.33-1.96 2.7V21h-4z"/></svg>'
+X_SVG = '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M17.75 3h3.07l-6.7 7.66L22 21h-6.17l-4.83-6.32L5.47 21H2.4l7.17-8.2L2 3h6.33l4.37 5.78zm-1.08 16.2h1.7L7.4 4.73H5.58z"/></svg>'
+
+
+def follow(cls="follow"):
+    return (f'<div class="{cls}"><span class="mono">Follow along</span>'
+            f'<a href="{escape(CFG["linkedin"])}" data-umami-event="Follow LinkedIn">{LI_SVG}<span>LinkedIn</span></a>'
+            f'<a href="{escape(CFG["x"])}" data-umami-event="Follow X">{X_SVG}<span>X</span></a>'
+            f'<a href="https://harryjamescoburn.substack.com" data-umami-event="Follow newsletter"><span>Newsletter</span></a></div>')
+
+
+def byline(name):
+    import datetime
+    d = datetime.date.fromisoformat(ARTICLES[name][2])
+    return (f'<p class="byline">By <a href="about.html">Harry James Coburn</a> · Berlin · {d.day} {d:%B %Y}</p>'
+            + follow("follow follow-top"))
+
+
+ARTICLE_CTA = """<aside class="article-cta" aria-label="Next step">
+  <div class="label mono">Where does your engine stand?</div>
+  <h2>Score your sales engine <em>in 2 minutes.</em></h2>
+  <p>Seven questions, one per layer of the engine. You get your score out of 5 and your three first moves, free.</p>
+  <div class="cta"><a class="btn" href="scorecard.html">Take the scorecard <span class="arr">→</span></a><a class="ghost" href="work.html">Or read the case studies</a></div>
+</aside>
+<section class="more-reading" aria-label="More to read"><div class="label mono">More to read</div><ul class="reading">{{READING}}</ul></section>"""
+
+
+def reading(current):
+    return "".join(f'<li><a href="{n}">{escape(v[3])} <span class="arr">→</span></a></li>' for n, v in ARTICLES.items() if n != current)
+
+
+def article_ld(name):
+    title, desc, pub, headline = ARTICLES[name]
+    data = {"@context": "https://schema.org", "@type": "Article", "headline": headline, "description": desc,
+            "datePublished": pub, "dateModified": pub, "url": BASE + name, "mainEntityOfPage": BASE + name,
+            "image": BASE + "assets/og-image.jpg", "inLanguage": "en-GB",
+            "author": {"@type": "Person", "@id": BASE + "#person", "name": "Harry James Coburn", "url": BASE + "about.html",
+                       "sameAs": [CFG["linkedin"], CFG["x"]]},
+            "publisher": {"@type": "Person", "@id": BASE + "#person", "name": "Harry James Coburn"}}
+    return f'<script type="application/ld+json">{json.dumps(data, ensure_ascii=False)}</script>\n'
 
 NEWSLETTER = """<section class="sec news" id="newsletter" aria-labelledby="h-news">
   <div class="news-copy">
@@ -134,7 +191,7 @@ NEWSLETTER = """<section class="sec news" id="newsletter" aria-labelledby="h-new
 
 FOOTER = """<footer><div class="wrap">
   <span class="sign">{mark}<span>© {year} Harry James Coburn · Berlin · London</span></span>
-  <nav aria-label="Footer"><a href="./#offers">Offers</a><a href="faq.html">FAQ</a><a href="speaking.html">Speaking</a><a href="https://harryjamescoburn.substack.com" target="_blank" rel="noopener">Newsletter</a><a href="{linkedin}" target="_blank" rel="noopener">LinkedIn</a><a href="{company}" target="_blank" rel="noopener">Company page</a><a href="mailto:{email}">Email</a><a href="impressum.html">Impressum</a><a href="privacy.html">Privacy</a></nav>
+  <nav aria-label="Footer"><a href="./#offers">Offers</a><a href="faq.html">FAQ</a><a href="speaking.html">Speaking</a><a href="https://harryjamescoburn.substack.com" target="_blank" rel="noopener">Newsletter</a><a href="{linkedin}" target="_blank" rel="noopener">LinkedIn</a><a href="{x}" target="_blank" rel="noopener">X</a><a href="{company}" target="_blank" rel="noopener">Company page</a><a href="mailto:{email}">Email</a><a href="impressum.html">Impressum</a><a href="privacy.html">Privacy</a></nav>
 </div></footer>"""
 
 
@@ -194,7 +251,7 @@ def jsonld(html, name="index.html"):
                         "Has led sales at UXCam, Arbonics, Wheely and Pronto, and trained at IBM, Credit Suisse "
                         "and Lloyds Banking Group."),
         "url": BASE, "email": f"mailto:{CFG['email']}", "image": BASE + "assets/photos/hero.jpg",
-        "sameAs": [CFG["linkedin"], "https://www.linkedin.com/company/harryjamescoburn/", "https://harryjamescoburn.substack.com"], "nationality": "British",
+        "sameAs": [CFG["linkedin"], CFG["x"], "https://www.linkedin.com/company/harryjamescoburn/", "https://harryjamescoburn.substack.com"], "nationality": "British",
         "homeLocation": {"@type": "Place", "name": "Berlin, Germany"},
         "address": {"@type": "PostalAddress", "addressLocality": "Berlin", "addressCountry": "DE"},
         "alumniOf": [{"@type": "CollegeOrUniversity", "name": "University of Manchester"},
@@ -276,12 +333,15 @@ def fill(name, html):
         extra = '<link rel="preload" href="assets/photos/hero.webp" as="image" fetchpriority="high">\n' + jsonld(html)
     if name in ("services.html", "about.html"):
         extra = jsonld(html, name)
+    if name in ARTICLES:
+        extra = article_ld(name)
+        html = html.replace("{{BYLINE}}", byline(name)).replace("{{ARTICLE_CTA}}", ARTICLE_CTA.replace("{{READING}}", reading(name)))
     if name == "faq.html":
         extra = f'<script type="application/ld+json">{json.dumps(faq_ld(html), ensure_ascii=False)}</script>\n'
     html = html.replace("{{HEAD}}", head(title, desc, name, extra))
-    html = html.replace("{{NAV}}", nav(name)).replace("{{CLOSE}}", CLOSE)
+    html = html.replace("{{NAV}}", nav(name)).replace("{{CLOSE}}", CLOSE.replace("{{FOLLOW}}", follow()))
     html = html.replace("{{FOOTER}}", FOOTER.format(mark=MARK, year=date.today().year, linkedin=escape(CFG["linkedin"]), company=escape(CFG.get("linkedin_company", CFG["linkedin"])),
-                                                    email=CFG["email"]))
+                                                    x=escape(CFG["x"]), email=CFG["email"]))
     html = html.replace("{{NEWSLETTER}}", NEWSLETTER).replace("{{ADVENTURE}}", adventure())
     hs = CFG.get("hubspot", {})
     html = html.replace("{{HS_PORTAL}}", escape(hs.get("portal", ""))).replace("{{HS_FORM}}", escape(hs.get("form", ""))).replace(
@@ -458,6 +518,9 @@ LLMS = """# Harry James Coburn
 - [The Coburn Commercial Engine]({base}engine.html)
 - [Ideas and the state of AI in GTM]({base}ideas.html)
 - [AI in sales: what I'm building and a prompt library for sales agents]({base}ai.html)
+- [Article: Why sales stalls after a raise, and what to fix first]({base}why-sales-stalls-after-a-raise.html)
+- [Article: How long should a B2B sales cycle be? How we cut ours from 75 to 16 days]({base}b2b-sales-cycle-length.html)
+- [Article: How to use AI in sales without losing the human touch]({base}ai-in-sales-human-touch.html)
 - [About]({base}about.html)
 - [Speaking and podcasts]({base}speaking.html)
 - [FAQ]({base}faq.html)
@@ -465,6 +528,7 @@ LLMS = """# Harry James Coburn
 ## Contact
 - Email: {email}
 - LinkedIn: {linkedin}
+- X: https://x.com/harryjcoburn
 - Newsletter: The AI Go-to-Market Formula, https://harryjamescoburn.substack.com
 """
 
